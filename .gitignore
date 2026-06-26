@@ -1,0 +1,22 @@
+# dependencies
+node_modules/
+**/node_modules/
+
+# env & secrets
+.env
+**/.env
+*serviceAccount*.json
+
+# build
+dist/
+**/dist/
+.vercel
+
+# firebase
+.firebase/
+firebase-debug.log
+firestore-debug.log
+
+# misc
+.DS_Store
+*.log

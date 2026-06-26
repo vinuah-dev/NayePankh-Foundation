@@ -1,0 +1,17 @@
+{
+  "name": "nayepankh-ai-impact-hub",
+  "private": true,
+  "version": "2.0.0",
+  "description": "Run frontend + AI backend together with one command",
+  "scripts": {
+    "postinstall": "npm install --prefix client && npm install --prefix server",
+    "dev": "concurrently -k -n CLIENT,SERVER -c green,cyan \"npm run dev:client\" \"npm run dev:server\"",
+    "dev:client": "npm run dev --prefix client",
+    "dev:server": "npm run dev --prefix server",
+    "build": "npm run build --prefix client",
+    "start": "npm run build --prefix client && node server/index.js"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  }
+}
