@@ -19,6 +19,7 @@ import BrowseEvents from "./pages/volunteer/BrowseEvents.jsx";
 import VolunteerProfile from "./pages/volunteer/Profile.jsx";
 import MyEvents from "./pages/volunteer/MyEvents.jsx";
 import Certificates from "./pages/volunteer/Certificates.jsx";
+import Donations from "./pages/volunteer/Donations.jsx";
 
 import AdminDashboard from "./pages/admin/Dashboard.jsx";
 import AdminVolunteers from "./pages/admin/Volunteers.jsx";
@@ -49,6 +50,7 @@ export default function App() {
         <Route path="/volunteer/profile" element={<VolunteerProfile />} />
         <Route path="/volunteer/events" element={<MyEvents />} />
         <Route path="/volunteer/certificates" element={<Certificates />} />
+        <Route path="/volunteer/donations" element={<Donations />} />
       </Route>
 
       <Route element={<ProtectedRoute role="admin"><DashboardLayout role="admin" /></ProtectedRoute>}>

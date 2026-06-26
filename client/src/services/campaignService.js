@@ -1,7 +1,5 @@
 import { db, auth } from "../firebase/config.js";
-import {
-  collection, doc, getDocs, addDoc, updateDoc, deleteDoc, serverTimestamp, query, orderBy,
-} from "firebase/firestore";
+import { collection, doc, getDocs, addDoc, updateDoc, deleteDoc, serverTimestamp, query, orderBy } from "firebase/firestore";
 
 const col = collection(db, "campaigns");
 const num = (v) => Number(v) || 0;
@@ -30,5 +28,7 @@ export const campaignApi = {
       raisedAmount: num(data.raisedAmount),
       participants: num(data.participants),
     }),
-  remove: (id) => deleteDoc(doc(db, "campaigns", id)),
+  archive: (id) => updateDoc(doc(db, "campaigns", id), { isActive: false }),   // -> history
+  restore: (id) => updateDoc(doc(db, "campaigns", id), { isActive: true }),
+  remove: (id) => deleteDoc(doc(db, "campaigns", id)),                          // permanent
 };

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { NavLink, Outlet, Link, useNavigate } from "react-router-dom";
 import {
-  LayoutDashboard, User, Calendar, CalendarPlus, Award, Users, Megaphone, BarChart3, Sparkles, LogOut, Menu, Home,
+  LayoutDashboard, User, Calendar, CalendarPlus, Award, Heart, Users, Megaphone, BarChart3, Sparkles, LogOut, Menu, Home,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext.jsx";
 import ThemeToggle from "../components/ThemeToggle.jsx";
@@ -13,6 +13,7 @@ const volunteerNav = [
   { to: "/volunteer/profile", label: "My Profile", icon: User },
   { to: "/volunteer/events", label: "My Events", icon: Calendar },
   { to: "/volunteer/certificates", label: "Certificates", icon: Award },
+  { to: "/volunteer/donations", label: "Donations", icon: Heart },
 ];
 
 const adminNav = [

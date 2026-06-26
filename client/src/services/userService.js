@@ -25,6 +25,7 @@ export const volunteerApi = {
   },
 
   setStatus: (id, status) => updateDoc(doc(db, "users", id), { status }),
+  setHours: (id, hours) => updateDoc(doc(db, "users", id), { volunteerHours: Math.max(0, Number(hours) || 0) }),
   remove: (id) => deleteDoc(doc(db, "users", id)),
 
   // Self profile

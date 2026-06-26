@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback } from "react";
 import toast from "react-hot-toast";
-import { Search, Check, X, Trash2 } from "lucide-react";
+import { Search, Check, X, Trash2, Clock, Minus, Plus } from "lucide-react";
 import { volunteerApi } from "../../services/index.js";
 import Loader from "../../components/Loader.jsx";
 
@@ -8,6 +8,8 @@ export default function AdminVolunteers() {
   const [volunteers, setVolunteers] = useState(null);
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("");
+  const [hoursFor, setHoursFor] = useState(null);   // volunteer in hours modal
+  const [hoursVal, setHoursVal] = useState(0);
 
   const load = useCallback(async () => {
     setVolunteers(null);
@@ -25,6 +27,15 @@ export default function AdminVolunteers() {
     if (!confirm("Remove this volunteer?")) return;
     try { await volunteerApi.remove(id); toast.success("Volunteer removed"); load(); }
     catch (e) { toast.error(e.message); }
+  };
+
+  const openHours = (v) => { setHoursFor(v); setHoursVal(v.volunteerHours || 0); };
+  const saveHours = async () => {
+    try {
+      await volunteerApi.setHours(hoursFor._id, hoursVal);
+      toast.success(`Hours updated to ${Math.max(0, hoursVal)}`);
+      setHoursFor(null); load();
+    } catch (e) { toast.error(e.message); }
   };
 
   const badge = { approved: "bg-plume-50 text-plume-600", pending: "bg-marigold-400/10 text-marigold-600", rejected: "bg-red-50 text-red-500" };
@@ -55,7 +66,11 @@ export default function AdminVolunteers() {
                   <td className="p-4"><p className="font-medium">{v.name}</p><p className="text-xs text-ink-mute dark:text-paper/50">{v.email}</p></td>
                   <td className="p-4 text-ink-mute dark:text-paper/70">{v.city || "—"}</td>
                   <td className="p-4 text-ink-mute dark:text-paper/70">{(v.skills || []).slice(0, 2).join(", ") || "—"}</td>
-                  <td className="p-4">{v.volunteerHours || 0}</td>
+                  <td className="p-4">
+                    <button onClick={() => openHours(v)} className="flex items-center gap-1.5 rounded-lg bg-plume-50 px-2.5 py-1 text-plume-700 hover:bg-plume-100 dark:bg-white/5 dark:text-plume-300">
+                      <Clock size={13} /> {v.volunteerHours || 0}
+                    </button>
+                  </td>
                   <td className="p-4"><span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${badge[v.status]}`}>{v.status}</span></td>
                   <td className="p-4">
                     <div className="flex justify-end gap-1.5">
@@ -69,6 +84,34 @@ export default function AdminVolunteers() {
               {volunteers.length === 0 && <tr><td colSpan="6" className="p-8 text-center text-ink-mute">No volunteers found.</td></tr>}
             </tbody>
           </table>
+        </div>
+      )}
+
+      {/* Hours modal */}
+      {hoursFor && (
+        <div className="fixed inset-0 z-50 grid place-items-center bg-black/50 p-4" onClick={() => setHoursFor(null)}>
+          <div className="w-full max-w-sm rounded-2xl bg-white p-6 dark:bg-ink-soft" onClick={(e) => e.stopPropagation()}>
+            <div className="mb-1 flex items-center justify-between">
+              <h3 className="font-display text-lg font-bold">Manage hours</h3>
+              <button onClick={() => setHoursFor(null)}><X /></button>
+            </div>
+            <p className="mb-5 text-sm text-ink-mute dark:text-paper/60">{hoursFor.name}</p>
+
+            <div className="flex items-center justify-center gap-4">
+              <button onClick={() => setHoursVal((h) => Math.max(0, h - 1))} className="grid h-11 w-11 place-items-center rounded-full bg-plume-50 text-plume-600 hover:bg-plume-100 dark:bg-white/5"><Minus /></button>
+              <input type="number" value={hoursVal} onChange={(e) => setHoursVal(Math.max(0, Number(e.target.value) || 0))}
+                className="input w-24 text-center text-xl font-bold" />
+              <button onClick={() => setHoursVal((h) => h + 1)} className="grid h-11 w-11 place-items-center rounded-full bg-plume-50 text-plume-600 hover:bg-plume-100 dark:bg-white/5"><Plus /></button>
+            </div>
+
+            <div className="mt-4 flex flex-wrap justify-center gap-2">
+              {[1, 2, 5, 10].map((n) => (
+                <button key={n} onClick={() => setHoursVal((h) => h + n)} className="rounded-full bg-marigold-400/10 px-3 py-1 text-sm text-marigold-600">+{n}</button>
+              ))}
+            </div>
+
+            <button onClick={saveHours} className="btn-primary mt-6 w-full">Save hours</button>
+          </div>
         </div>
       )}
     </div>
