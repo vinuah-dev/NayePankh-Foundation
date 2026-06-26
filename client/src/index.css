@@ -28,3 +28,7 @@ body { @apply bg-paper text-ink font-body antialiased; }
     scroll-behavior: auto !important;
   }
 }
+
+/* dark-mode dropdown options */
+select option { background-color: #ffffff; color: #14201c; }
+.dark select option { background-color: #14201c; color: #f7f5ef; }
