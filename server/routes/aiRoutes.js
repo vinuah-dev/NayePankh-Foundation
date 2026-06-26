@@ -3,7 +3,7 @@ import rateLimit from "express-rate-limit";
 import { verifyToken } from "../middleware/verifyToken.js";
 import { requireAdmin } from "../middleware/requireAdmin.js";
 import {
-  volunteerAssistant, recommendRole, faqAssistant, eventFit,
+  volunteerAssistant, recommendRole, faqAssistant, eventFit, certificate,
   campaignContent, generateEmail, eventDescription,
 } from "../controllers/aiController.js";
 
@@ -17,6 +17,7 @@ router.post("/assistant", volunteerAssistant);
 router.post("/recommend-role", recommendRole);
 router.post("/faq", faqAssistant);
 router.post("/event-fit", eventFit);
+router.post("/certificate", certificate);
 
 // Admin-only AI features (Firebase ID token + admin claim required)
 router.post("/campaign-content", verifyToken, requireAdmin, campaignContent);

@@ -83,3 +83,12 @@ Respond ONLY as JSON:
 {"description": "<2-3 sentence description>", "objectives": "<key objectives>", "requirements": "<what volunteers should bring or know>"}`;
   res.json(await askGeminiJson(prompt));
 });
+
+// PUBLIC (volunteer) — generate a certificate citation for an ended event.
+export const certificate = asyncHandler(async (req, res) => {
+  const { volunteerName, eventTitle, category = "", eventDescription = "" } = req.body;
+  if (!volunteerName || !eventTitle) return res.status(400).json({ message: "volunteerName and eventTitle are required" });
+  const prompt = `Write a formal, warm certificate citation (2-3 sentences) from ${ORG}, recognising the volunteer "${volunteerName}" for their valuable contribution to the event "${eventTitle}"${category ? ` (${category})` : ""}.${eventDescription ? ` Event context: ${eventDescription}.` : ""}
+Speak about their dedication and impact specifically. Do NOT include any greeting, title, or signature — return only the citation sentences as plain text.`;
+  res.json({ citation: await askGemini(prompt) });
+});

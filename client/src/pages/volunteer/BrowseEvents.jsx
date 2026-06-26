@@ -2,21 +2,22 @@ import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { Calendar, MapPin, Users, Sparkles, X, Check } from "lucide-react";
 import { eventApi, volunteerApi, aiApi } from "../../services/index.js";
+import { isEventActive } from "../../utils/eventStatus.js";
 import { useAuth } from "../../context/AuthContext.jsx";
 import Loader from "../../components/Loader.jsx";
 
 export default function BrowseEvents() {
   const { user } = useAuth();
   const [events, setEvents] = useState(null);
-  const [myIds, setMyIds] = useState([]);       // event ids already registered
-  const [active, setActive] = useState(null);   // event open in modal
+  const [myIds, setMyIds] = useState([]);
+  const [active, setActive] = useState(null);
   const [note, setNote] = useState("");
   const [aiLoading, setAiLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
   const load = async () => {
     const [e, mine] = await Promise.all([eventApi.list(), volunteerApi.myEvents()]);
-    setEvents(e.events);
+    setEvents(e.events.filter(isEventActive));
     setMyIds(mine.registrations.map((r) => r.event?._id).filter(Boolean));
   };
   useEffect(() => { load(); }, []);
@@ -26,11 +27,7 @@ export default function BrowseEvents() {
   const aiFill = async () => {
     setAiLoading(true);
     try {
-      const res = await aiApi.eventFit({
-        eventTitle: active.title,
-        category: active.category,
-        skills: user?.skills || [],
-      });
+      const res = await aiApi.eventFit({ eventTitle: active.title, category: active.category, skills: user?.skills || [] });
       setNote(res.note);
     } catch (e) { toast.error(e.message); } finally { setAiLoading(false); }
   };
@@ -40,8 +37,7 @@ export default function BrowseEvents() {
     try {
       await eventApi.register(active._id, note);
       toast.success("Registered! See you there 🌱");
-      setActive(null);
-      load();
+      setActive(null); load();
     } catch (e) { toast.error(e.message); } finally { setSubmitting(false); }
   };
 
@@ -75,7 +71,7 @@ export default function BrowseEvents() {
             </div>
           );
         })}
-        {events.length === 0 && <p className="col-span-full text-ink-mute">No events available right now.</p>}
+        {events.length === 0 && <p className="col-span-full text-ink-mute">No upcoming events right now.</p>}
       </div>
 
       {active && (
@@ -85,16 +81,12 @@ export default function BrowseEvents() {
               <h3 className="font-display text-lg font-bold">Register: {active.title}</h3>
               <button onClick={() => setActive(null)}><X /></button>
             </div>
-
             <p className="mb-4 text-sm text-ink-mute dark:text-paper/70">{active.description}</p>
-
             <label className="label">Your note to organizers</label>
-            <textarea className="input min-h-28" value={note} onChange={(e) => setNote(e.target.value)}
-              placeholder="Aap is event me kaise contribute karoge…" />
+            <textarea className="input min-h-28" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Aap is event me kaise contribute karoge…" />
             <button onClick={aiFill} disabled={aiLoading} className="btn-ghost mt-2 w-full">
               <Sparkles size={16} /> {aiLoading ? "Likh raha hoon…" : "AI se mera note bharo (skills ke hisaab se)"}
             </button>
-
             <button onClick={confirm} disabled={submitting} className="btn-primary mt-4 w-full">
               <Check size={16} /> {submitting ? "Registering…" : "Confirm registration"}
             </button>

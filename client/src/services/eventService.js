@@ -29,7 +29,9 @@ export const eventApi = {
   update: (id, data) => updateDoc(doc(db, "events", id), { ...data, capacity: Number(data.capacity) || 100 }),
   remove: (id) => deleteDoc(doc(db, "events", id)),
 
-  // Volunteer registers (optionally with an AI-assisted contribution note).
+  // Admin: end an event manually (moves it to history, unlocks certificates).
+  end: (id) => updateDoc(doc(db, "events", id), { status: "ended", endedAt: serverTimestamp() }),
+
   register: async (id, note = "") => {
     const uid = auth.currentUser.uid;
     const regRef = doc(db, "registrations", `${uid}_${id}`);

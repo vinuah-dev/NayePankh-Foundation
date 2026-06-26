@@ -10,6 +10,7 @@ import CampaignCard from "../../components/CampaignCard.jsx";
 import SectionHeading from "../../components/SectionHeading.jsx";
 import FeatherField from "../../components/FeatherField.jsx";
 import CountUp from "../../components/CountUp.jsx";
+import { isEventActive } from "../../utils/eventStatus.js";
 
 const impact = [
   { icon: Users, label: "Active volunteers", value: 1200, suffix: "+" },
@@ -34,7 +35,7 @@ export default function Home() {
   const [campaigns, setCampaigns] = useState([]);
 
   useEffect(() => {
-    eventApi.list().then((r) => setEvents(r.events.slice(0, 3))).catch(() => {});
+    eventApi.list().then((r) => setEvents(r.events.filter(isEventActive).slice(0, 3))).catch(() => {});
     campaignApi.list().then((r) => setCampaigns(r.campaigns.slice(0, 2))).catch(() => {});
   }, []);
 

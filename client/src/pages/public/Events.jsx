@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { Calendar, MapPin, Users } from "lucide-react";
 import { eventApi } from "../../services/index.js";
+import { isEventActive } from "../../utils/eventStatus.js";
 import { useAuth } from "../../context/AuthContext.jsx";
 import SectionHeading from "../../components/SectionHeading.jsx";
 import Loader from "../../components/Loader.jsx";
@@ -10,7 +11,7 @@ export default function Events() {
   const { user } = useAuth();
   const [events, setEvents] = useState(null);
 
-  const load = () => eventApi.list().then((r) => setEvents(r.events)).catch(() => setEvents([]));
+  const load = () => eventApi.list().then((r) => setEvents(r.events.filter(isEventActive))).catch(() => setEvents([]));
   useEffect(() => { load(); }, []);
 
   const register = async (id) => {
@@ -29,7 +30,7 @@ export default function Events() {
       <SectionHeading eyebrow="Get involved" title="Events & volunteer drives" center
         subtitle="Find an opportunity that matches your skills and join in." />
       <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-        {events.length === 0 && <p className="col-span-full text-center text-ink-mute">No events yet.</p>}
+        {events.length === 0 && <p className="col-span-full text-center text-ink-mute">No upcoming events right now.</p>}
         {events.map((e) => (
           <div key={e._id} className="card flex flex-col">
             <span className="eyebrow">{e.category}</span>

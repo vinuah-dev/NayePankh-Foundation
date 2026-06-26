@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
-import { Plus, Trash2, Pencil, Sparkles, X } from "lucide-react";
+import { Plus, Trash2, Pencil, Sparkles, X, Square, History } from "lucide-react";
 import { eventApi, aiApi } from "../../services/index.js";
+import { isEventEnded } from "../../utils/eventStatus.js";
 import Loader from "../../components/Loader.jsx";
 
 const blank = { title: "", description: "", category: "General", location: "", date: "", capacity: 100, objectives: "", requirements: "" };
@@ -44,31 +45,58 @@ export default function AdminEvents() {
     try { await eventApi.remove(id); toast.success("Event deleted"); load(); } catch (e) { toast.error(e.message); }
   };
 
+  const endEvent = async (id) => {
+    if (!confirm("End this event now? It will move to history and unlock certificates for all registered volunteers.")) return;
+    try { await eventApi.end(id); toast.success("Event ended — certificates unlocked 🎓"); load(); } catch (e) { toast.error(e.message); }
+  };
+
+  if (!events) return <Loader />;
+
+  const active = events.filter((e) => !isEventEnded(e));
+  const past = events.filter((e) => isEventEnded(e));
+
+  const Card = ({ e, ended }) => (
+    <div className="card">
+      <div className="flex items-start justify-between">
+        <span className="eyebrow">{e.category}</span>
+        <div className="flex gap-1">
+          {!ended && <button onClick={() => openEdit(e)} className="grid h-8 w-8 place-items-center rounded-lg bg-plume-50 text-plume-600 hover:bg-plume-100"><Pencil size={14} /></button>}
+          <button onClick={() => remove(e._id)} className="grid h-8 w-8 place-items-center rounded-lg bg-red-50 text-red-500 hover:bg-red-100"><Trash2 size={14} /></button>
+        </div>
+      </div>
+      <h3 className="mt-2 font-display text-lg font-bold">{e.title}</h3>
+      <p className="mt-1 line-clamp-2 text-sm text-ink-mute dark:text-paper/70">{e.description}</p>
+      <p className="mt-3 text-xs text-ink-mute dark:text-paper/50">{new Date(e.date).toLocaleDateString("en-IN")} · {e.location} · {e.registeredVolunteers?.length || 0}/{e.capacity} joined</p>
+      {!ended ? (
+        <button onClick={() => endEvent(e._id)} className="btn-ghost mt-4 w-full"><Square size={14} /> End event</button>
+      ) : (
+        <p className="mt-4 rounded-lg bg-plume-50 py-2 text-center text-xs font-semibold text-plume-600 dark:bg-white/5">Completed · certificates issued</p>
+      )}
+    </div>
+  );
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div className="flex items-center justify-between">
         <h1 className="font-display text-2xl font-extrabold">Events</h1>
         <button onClick={openCreate} className="btn-primary"><Plus size={16} /> New event</button>
       </div>
 
-      {!events ? <Loader /> : (
+      <section>
+        <h2 className="mb-3 font-display text-lg font-bold">Active events</h2>
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {events.map((e) => (
-            <div key={e._id} className="card">
-              <div className="flex items-start justify-between">
-                <span className="eyebrow">{e.category}</span>
-                <div className="flex gap-1">
-                  <button onClick={() => openEdit(e)} className="grid h-8 w-8 place-items-center rounded-lg bg-plume-50 text-plume-600 hover:bg-plume-100"><Pencil size={14} /></button>
-                  <button onClick={() => remove(e._id)} className="grid h-8 w-8 place-items-center rounded-lg bg-red-50 text-red-500 hover:bg-red-100"><Trash2 size={14} /></button>
-                </div>
-              </div>
-              <h3 className="mt-2 font-display text-lg font-bold">{e.title}</h3>
-              <p className="mt-1 line-clamp-2 text-sm text-ink-mute dark:text-paper/70">{e.description}</p>
-              <p className="mt-3 text-xs text-ink-mute dark:text-paper/50">{new Date(e.date).toLocaleDateString("en-IN")} · {e.location} · {e.registeredVolunteers?.length || 0}/{e.capacity}</p>
-            </div>
-          ))}
-          {events.length === 0 && <p className="col-span-full text-ink-mute">No events yet.</p>}
+          {active.map((e) => <Card key={e._id} e={e} />)}
+          {active.length === 0 && <p className="col-span-full text-ink-mute">No active events.</p>}
         </div>
+      </section>
+
+      {past.length > 0 && (
+        <section>
+          <h2 className="mb-3 flex items-center gap-2 font-display text-lg font-bold"><History size={18} /> Past events (history)</h2>
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {past.map((e) => <Card key={e._id} e={e} ended />)}
+          </div>
+        </section>
       )}
 
       {open && (

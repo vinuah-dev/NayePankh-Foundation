@@ -39,6 +39,13 @@ Their skills: ${skills.join(", ") || "general enthusiasm"}.
 Write a warm, first-person note (2-3 sentences, "I ...") that they can send to the organisers explaining how they can contribute at this event using their skills. Keep it natural and specific.`;
         return res.json({ note: await askGroq(prompt) });
       }
+      case "certificate": {
+        const { volunteerName, eventTitle, category = "", eventDescription = "" } = b;
+        if (!volunteerName || !eventTitle) return res.status(400).json({ message: "volunteerName and eventTitle are required" });
+        const prompt = `Write a formal, warm certificate citation (2-3 sentences) from ${ORG}, recognising the volunteer "${volunteerName}" for their valuable contribution to the event "${eventTitle}"${category ? ` (${category})` : ""}.${eventDescription ? ` Event context: ${eventDescription}.` : ""}
+Speak about their dedication and impact specifically. Do NOT include any greeting, title, or signature \u2014 return only the citation sentences as plain text.`;
+        return res.json({ citation: await askGroq(prompt) });
+      }
       case "campaign-content": {
         const { topic, tone = "inspiring" } = b;
         if (!topic) return res.status(400).json({ message: "Topic is required" });
