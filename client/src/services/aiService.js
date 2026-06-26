@@ -2,7 +2,7 @@
 // Admin-only endpoints send the user's Firebase ID token.
 import { auth } from "../firebase/config.js";
 
-const BASE = import.meta.env.VITE_AI_API_URL || "http://localhost:5000";
+const BASE = import.meta.env.VITE_AI_API_URL || "";
 
 const callAI = async (path, body) => {
   const headers = { "Content-Type": "application/json" };
